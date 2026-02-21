@@ -74,11 +74,11 @@ export default function FixedExpenses() {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
         <div className="bg-primary text-primary-foreground p-6 rounded-2xl shadow-lg shadow-primary/20">
           <p className="text-primary-foreground/80 font-medium mb-1">Total Monthly Fixed</p>
-          <h3 className="text-3xl font-display font-bold">${totalFixed.toLocaleString()}</h3>
+          <h3 className="text-3xl font-display font-bold">₹{totalFixed.toLocaleString()}</h3>
         </div>
         <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
           <p className="text-slate-500 font-medium mb-1">Fixed Per Day (Avg)</p>
-          <h3 className="text-3xl font-display font-bold text-slate-800">${fixedPerDay.toLocaleString()}</h3>
+          <h3 className="text-3xl font-display font-bold text-slate-800">₹{fixedPerDay.toLocaleString()}</h3>
         </div>
       </div>
 
@@ -119,7 +119,7 @@ export default function FixedExpenses() {
                   </TableCell>
                   <TableCell className="font-medium">{expense.name}</TableCell>
                   <TableCell className="text-right font-medium text-slate-700">
-                    ${expense.amount.toLocaleString()}
+                    ₹{expense.amount.toLocaleString()}
                   </TableCell>
                   <TableCell>
                     <AlertDialog>

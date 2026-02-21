@@ -87,7 +87,7 @@ export default function ProfitTargetPage() {
           
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
             <div className="space-y-2">
-              <label className="text-sm font-medium text-slate-600">Desired Monthly Profit ($)</label>
+              <label className="text-sm font-medium text-slate-600">Desired Monthly Profit (₹)</label>
               <Input 
                 type="number" 
                 className="rounded-xl border-slate-200 text-lg"
@@ -137,7 +137,7 @@ export default function ProfitTargetPage() {
               <div>
                 <p className="text-slate-400 text-sm mb-1">Required Monthly Sales</p>
                 <div className="text-5xl font-display font-bold text-emerald-400">
-                  ${requiredSale.toLocaleString()}
+                  ₹{requiredSale.toLocaleString()}
                 </div>
               </div>
               
@@ -147,13 +147,13 @@ export default function ProfitTargetPage() {
                 <div>
                   <p className="text-slate-400 text-sm mb-1">Daily Sales Target</p>
                   <div className="text-2xl font-bold text-white">
-                    ${dailyRequiredSale.toLocaleString()}
+                    ₹{dailyRequiredSale.toLocaleString()}
                   </div>
                 </div>
                 <div>
                   <p className="text-slate-400 text-sm mb-1">Fixed Costs (This Month)</p>
                   <div className="text-2xl font-bold text-white">
-                    ${totalFixed.toLocaleString()}
+                    ₹{totalFixed.toLocaleString()}
                   </div>
                 </div>
               </div>
@@ -163,7 +163,7 @@ export default function ProfitTargetPage() {
           <div className="bg-amber-50 border border-amber-100 p-6 rounded-2xl">
             <h4 className="text-amber-800 font-bold mb-2">How this works</h4>
             <p className="text-amber-700/80 text-sm leading-relaxed">
-              We calculate the required sales to cover both your fixed costs (${totalFixed}) and your target profit (${values.targetProfit}), factoring in your food cost margin ({(100 - (values.foodCostPercentage || 0))}%) to determine revenue needed.
+              We calculate the required sales to cover both your fixed costs (₹{totalFixed}) and your target profit (₹{values.targetProfit}), factoring in your food cost margin ({(100 - (values.foodCostPercentage || 0))}%) to determine revenue needed.
             </p>
           </div>
         </div>

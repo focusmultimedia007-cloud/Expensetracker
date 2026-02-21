@@ -107,7 +107,7 @@ export default function DailyExpenses() {
                   </TableCell>
                   <TableCell className="font-medium">{expense.item}</TableCell>
                   <TableCell className="text-right font-medium text-rose-600">
-                    ${expense.amount.toLocaleString()}
+                    ₹{expense.amount.toLocaleString()}
                   </TableCell>
                   <TableCell>
                     <AlertDialog>

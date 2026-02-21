@@ -126,49 +126,49 @@ export default function Dashboard() {
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
         <DashboardCard 
           title="Today's Sale" 
-          value={`$${totalTodaySale.toLocaleString()}`} 
+          value={`₹${totalTodaySale.toLocaleString()}`} 
           icon={DollarSign}
           color="success"
         />
         <DashboardCard 
           title="Today's Expense" 
-          value={`$${totalTodayExpense.toLocaleString()}`} 
+          value={`₹${totalTodayExpense.toLocaleString()}`} 
           icon={CreditCard}
           color="destructive"
         />
         <DashboardCard 
           title="Today's Profit" 
-          value={`$${todayProfit.toLocaleString()}`} 
+          value={`₹${todayProfit.toLocaleString()}`} 
           icon={todayProfit >= 0 ? TrendingUp : TrendingDown}
           color={todayProfit >= 0 ? "success" : "destructive"}
-          description={`Including fixed: $${fixedPerDay}/day`}
+          description={`Including fixed: ₹${fixedPerDay}/day`}
         />
         <DashboardCard 
           title="Required Monthly Sale" 
-          value={`$${requiredSale.toLocaleString()}`} 
+          value={`₹${requiredSale.toLocaleString()}`} 
           icon={Target}
           color="warning"
-          description={`To hit $${profitTarget?.targetProfit || 0} profit`}
+          description={`To hit ₹${profitTarget?.targetProfit || 0} profit`}
         />
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
         <DashboardCard 
           title="Monthly Sales" 
-          value={`$${monthlyTotalSale.toLocaleString()}`} 
+          value={`₹${monthlyTotalSale.toLocaleString()}`} 
           icon={Wallet}
           className="bg-slate-50/50"
         />
         <DashboardCard 
           title="Monthly Expenses" 
-          value={`$${(monthlyTotalExpense + totalFixed).toLocaleString()}`} 
+          value={`₹${(monthlyTotalExpense + totalFixed).toLocaleString()}`} 
           icon={Activity}
           className="bg-slate-50/50"
-          description={`Fixed: $${totalFixed} + Var: $${monthlyTotalExpense}`}
+          description={`Fixed: ₹${totalFixed} + Var: ₹${monthlyTotalExpense}`}
         />
         <DashboardCard 
           title="Monthly Profit" 
-          value={`$${monthlyProfit.toLocaleString()}`} 
+          value={`₹${monthlyProfit.toLocaleString()}`} 
           icon={monthlyProfit >= 0 ? TrendingUp : TrendingDown}
           color={monthlyProfit >= 0 ? "success" : "destructive"}
           className="lg:col-span-2"
@@ -195,7 +195,7 @@ export default function Dashboard() {
                   axisLine={false} 
                   tickLine={false} 
                   tick={{ fontSize: 12, fill: '#94a3b8' }}
-                  tickFormatter={(value) => `$${value}`}
+                  tickFormatter={(value) => `₹${value}`}
                 />
                 <Tooltip 
                   cursor={{ fill: '#f1f5f9' }}

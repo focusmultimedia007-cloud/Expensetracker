@@ -84,13 +84,13 @@ export default function DailySales() {
                     {sale.date}
                   </TableCell>
                   <TableCell className="text-right text-slate-600">
-                    ${sale.cashSale.toLocaleString()}
+                    ₹{sale.cashSale.toLocaleString()}
                   </TableCell>
                   <TableCell className="text-right text-slate-600">
-                    ${sale.onlineSale.toLocaleString()}
+                    ₹{sale.onlineSale.toLocaleString()}
                   </TableCell>
                   <TableCell className="text-right font-bold text-emerald-600">
-                    ${(sale.cashSale + sale.onlineSale).toLocaleString()}
+                    ₹{(sale.cashSale + sale.onlineSale).toLocaleString()}
                   </TableCell>
                   <TableCell>
                     <SaleDialog saleToEdit={sale} currentMonth={currentMonth} />
