@@ -13,23 +13,30 @@ export function VoiceCommand() {
   const createExpense = useCreateDailyExpense();
 
   const speak = (text: string) => {
-    const utterance = new SpeechSynthesisUtterance(text);
-    window.speechSynthesis.speak(utterance);
+    if (typeof window !== 'undefined' && window.speechSynthesis) {
+      const utterance = new window.SpeechSynthesisUtterance(text);
+      window.speechSynthesis.speak(utterance);
+    }
   };
 
   const processCommand = useCallback(async (transcript: string) => {
     const lowercase = transcript.toLowerCase();
     
     // Pattern: "add expense [amount] for [category]"
-    const match = lowercase.match(/add expense (\d+) for (.+)/);
+    // Support more natural phrasing: "add 500 for chicken", "expense 200 veg"
+    const match = lowercase.match(/(?:add expense|expense|add) (\d+)(?: for | )(.+)/i) || 
+                  lowercase.match(/(\d+)(?: for | )(.+)/i);
     
     if (match) {
       const amount = parseInt(match[1]);
-      let spokenCategory = match[2].trim();
+      let spokenCategory = match[2].trim().replace(/[.,!?;:]/g, '');
+      
+      console.log("Parsed Amount:", amount, "Spoken Category:", spokenCategory);
       
       // Find closest matching category
       const category = CATEGORIES.find(c => 
-        spokenCategory.includes(c.toLowerCase()) || c.toLowerCase().includes(spokenCategory)
+        spokenCategory.toLowerCase().includes(c.toLowerCase()) || 
+        c.toLowerCase().includes(spokenCategory.toLowerCase())
       ) || "Other";
 
       try {
@@ -75,11 +82,12 @@ export function VoiceCommand() {
 
     recognition.onstart = () => {
       setIsListening(true);
-      speak("Listening for expense command");
+      // speak("Listening for expense command"); // Removed redundant feedback
     };
 
     recognition.onresult = (event: any) => {
       const transcript = event.results[0][0].transcript;
+      console.log("Voice Transcript:", transcript); // Added logging for debugging
       processCommand(transcript);
     };
 
