@@ -1,5 +1,6 @@
 import { ReactNode } from "react";
 import { Navigation } from "./Navigation";
+import { VoiceCommand } from "./VoiceCommand";
 
 interface LayoutProps {
   children: ReactNode;
@@ -21,6 +22,9 @@ export function Layout({ children, header, fullWidth = false }: LayoutProps) {
           </div>
           <Navigation />
         </div>
+        <div className="absolute bottom-8 left-6 right-6">
+          <VoiceCommand />
+        </div>
       </aside>
 
       {/* Main Content */}
@@ -35,6 +39,9 @@ export function Layout({ children, header, fullWidth = false }: LayoutProps) {
       
       {/* Mobile Nav */}
       <div className="md:hidden">
+        <div className="fixed bottom-24 right-4 z-50">
+          <VoiceCommand />
+        </div>
         <Navigation />
       </div>
     </div>

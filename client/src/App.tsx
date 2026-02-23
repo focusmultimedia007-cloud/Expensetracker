@@ -18,8 +18,6 @@ function Router() {
       <Route path="/sales" component={DailySales} />
       <Route path="/expenses" component={DailyExpenses} />
       <Route path="/fixed" component={FixedExpenses} />
-      {/* Route 'profit' redirects to Dashboard as it's the main view for profit */}
-      <Route path="/profit" component={Dashboard} /> 
       <Route path="/target" component={ProfitTargetPage} />
       <Route component={NotFound} />
     </Switch>

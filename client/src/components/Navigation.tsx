@@ -10,7 +10,6 @@ export function Navigation() {
     { href: "/sales", icon: DollarSign, label: "Sales" },
     { href: "/expenses", icon: Receipt, label: "Expenses" },
     { href: "/fixed", icon: Users, label: "Fixed" },
-    { href: "/profit", icon: PiggyBank, label: "Profit" },
     { href: "/target", icon: Target, label: "Target" },
   ];
 
