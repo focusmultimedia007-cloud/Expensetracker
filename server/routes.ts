@@ -74,6 +74,20 @@ export async function registerRoutes(
     }
   });
 
+  app.patch(api.dailyExpenses.update.path, async (req, res) => {
+    try {
+      const id = Number(req.params.id);
+      const input = api.dailyExpenses.update.input.parse(req.body);
+      const expense = await storage.updateDailyExpense(id, input);
+      res.json(expense);
+    } catch (err) {
+      if (err instanceof z.ZodError) {
+        return res.status(400).json({ message: err.errors[0].message, field: err.errors[0].path.join('.') });
+      }
+      res.status(404).json({ message: "Expense not found" });
+    }
+  });
+
   app.delete(api.dailyExpenses.delete.path, async (req, res) => {
     await storage.deleteDailyExpense(Number(req.params.id));
     res.status(204).end();

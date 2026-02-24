@@ -68,6 +68,16 @@ export const api = {
         400: errorSchemas.validation,
       }
     },
+    update: {
+      method: 'PATCH' as const,
+      path: '/api/daily-expenses/:id' as const,
+      input: z.object({ amount: z.number().optional(), category: z.string().optional(), item: z.string().optional() }),
+      responses: {
+        200: z.custom<typeof dailyExpenses.$inferSelect>(),
+        400: errorSchemas.validation,
+        404: errorSchemas.notFound,
+      }
+    },
     delete: {
       method: 'DELETE' as const,
       path: '/api/daily-expenses/:id' as const,

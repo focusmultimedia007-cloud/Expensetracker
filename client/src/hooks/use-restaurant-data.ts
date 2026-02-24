@@ -133,6 +133,26 @@ export function useCreateDailyExpense() {
   });
 }
 
+export function useUpdateDailyExpense() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ id, data }: { id: number; data: Partial<InsertDailyExpense> }) => {
+      const url = buildUrl(api.dailyExpenses.update.path, { id });
+      const res = await fetch(url, {
+        method: api.dailyExpenses.update.method,
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data),
+        credentials: "include",
+      });
+      if (!res.ok) throw new Error("Failed to update daily expense");
+      return api.dailyExpenses.update.responses[200].parse(await res.json());
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: [api.dailyExpenses.list.path] });
+    },
+  });
+}
+
 export function useDeleteDailyExpense() {
   const queryClient = useQueryClient();
   return useMutation({

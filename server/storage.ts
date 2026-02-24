@@ -28,6 +28,7 @@ export interface IStorage {
   // Daily Expenses
   getDailyExpenses(month?: string): Promise<DailyExpense[]>;
   createDailyExpense(expense: InsertDailyExpense): Promise<DailyExpense>;
+  updateDailyExpense(id: number, data: Partial<InsertDailyExpense>): Promise<DailyExpense>;
   deleteDailyExpense(id: number): Promise<void>;
 
   // Profit Targets
@@ -86,6 +87,15 @@ export class DatabaseStorage implements IStorage {
   async createDailyExpense(expense: InsertDailyExpense): Promise<DailyExpense> {
     const [inserted] = await db.insert(dailyExpenses).values(expense).returning();
     return inserted;
+  }
+
+  async updateDailyExpense(id: number, data: Partial<InsertDailyExpense>): Promise<DailyExpense> {
+    const [updated] = await db.update(dailyExpenses)
+      .set(data)
+      .where(eq(dailyExpenses.id, id))
+      .returning();
+    if (!updated) throw new Error("Daily expense not found");
+    return updated;
   }
 
   async deleteDailyExpense(id: number): Promise<void> {

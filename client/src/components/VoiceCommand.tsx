@@ -6,9 +6,10 @@ import {
   useCreateDailyExpense, 
   useCreateOrUpdateDailySale, 
   useDailyExpenses,
-  useDeleteDailyExpense 
+  useDeleteDailyExpense,
+  useUpdateDailyExpense
 } from "@/hooks/use-restaurant-data";
-import { format } from "date-fns";
+import { format, subDays, startOfYesterday, startOfWeek, setDate, setMonth } from "date-fns";
 
 const CATEGORIES = ["Chicken", "Veg", "Grocery", "Gas", "Koyla", "Mutton", "Kabab", "Masala", "Staff Food", "Cleaning", "Maintenance", "Other"];
 
@@ -18,6 +19,7 @@ export function VoiceCommand() {
   const createExpense = useCreateDailyExpense();
   const createSale = useCreateOrUpdateDailySale();
   const deleteExpense = useDeleteDailyExpense();
+  const updateExpense = useUpdateDailyExpense();
   
   const todayStr = format(new Date(), "yyyy-MM-dd");
   const monthStr = format(new Date(), "yyyy-MM");
@@ -30,17 +32,62 @@ export function VoiceCommand() {
     }
   };
 
+  const parseDateFromText = (text: string): Date => {
+    const lowercase = text.toLowerCase();
+    const now = new Date();
+
+    if (lowercase.includes("yesterday") || lowercase.includes("kal")) {
+      return startOfYesterday();
+    }
+
+    if (lowercase.includes("last friday")) {
+      const day = now.getDay();
+      const diff = (day <= 5) ? (day + 2) : (day - 5);
+      return subDays(now, diff);
+    }
+
+    // Match "10th February" or "February 10th" or "10 February"
+    const dateMatch = lowercase.match(/(\d+)(?:st|nd|rd|th)?\s+(january|february|march|april|may|june|july|august|september|october|november|december)/i) ||
+                     lowercase.match(/(january|february|march|april|may|june|july|august|september|october|november|december)\s+(\d+)/i);
+    
+    if (dateMatch) {
+      const day = parseInt(dateMatch[1] || dateMatch[2]);
+      const monthName = (dateMatch[2] || dateMatch[1]).toLowerCase();
+      const months = ["january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december"];
+      const month = months.indexOf(monthName);
+      let targetDate = setMonth(now, month);
+      targetDate = setDate(targetDate, day);
+      if (targetDate > now) targetDate = subDays(targetDate, 365); // Assume last year if future
+      return targetDate;
+    }
+
+    // "Pichli das tareek" (last 10th)
+    if (lowercase.includes("das tareek")) {
+      let targetDate = setDate(now, 10);
+      if (now.getDate() < 10) targetDate = subDays(targetDate, 30);
+      return targetDate;
+    }
+
+    return now;
+  };
+
   const processCommand = useCallback(async (transcript: string) => {
     const lowercase = transcript.toLowerCase();
     
-    // 1. Intent Recognition
+    // 1. Date Recognition
+    const targetDate = parseDateFromText(lowercase);
+    const dateStr = format(targetDate, "yyyy-MM-dd");
+    const dateReadable = lowercase.includes("yesterday") || lowercase.includes("kal") ? "yesterday" : format(targetDate, "do MMMM");
+    
+    // 2. Intent Recognition
     const isSale = lowercase.includes("sale") || lowercase.includes("bikri");
     const isDelete = lowercase.includes("delete") || lowercase.includes("hatao");
+    const isLess = lowercase.includes("less") || lowercase.includes("kam karo") || lowercase.includes("minus");
     
-    // 2. Smart Parsing - Extract Amount
+    // 3. Smart Parsing - Extract Amount
     const amountMatch = lowercase.match(/(\d+)/);
     
-    // 3. Validation
+    // 4. Validation
     if (!amountMatch && !isDelete) {
       speak("Please tell me the amount.");
       toast({ 
@@ -55,26 +102,54 @@ export function VoiceCommand() {
     
     // Extract description (remaining words)
     let description = lowercase
-      .replace(/add expense|expense|add|sale|bikri|delete|hatao|for|amount|is/g, "")
-      .replace(/\d+/g, "")
+      .replace(/add expense|expense|add|sale|bikri|delete|hatao|for|amount|is|less|kam karo|minus|yesterday|kal/g, "")
+      .replace(/\d+(?:st|nd|rd|th)?/g, "")
+      .replace(/january|february|march|april|may|june|july|august|september|october|november|december/g, "")
       .trim();
 
     if (isDelete) {
-      // Find last entry for today
-      const todayExpenses = expenses?.filter(e => e.date === todayStr) || [];
+      const todayExpenses = expenses?.filter(e => e.date === dateStr) || [];
       const lastExpense = todayExpenses[todayExpenses.length - 1];
       
       if (lastExpense) {
         try {
           await deleteExpense.mutateAsync(lastExpense.id);
-          const feedback = `Deleted last expense: ${lastExpense.item} for ${lastExpense.amount}`;
+          const feedback = `Deleted last expense for ${dateReadable}: ${lastExpense.item} for ${lastExpense.amount}`;
           speak(feedback);
           toast({ title: "Deleted", description: feedback });
         } catch (error) {
-          speak("Failed to delete the entry.");
+          speak("Failed to delete.");
         }
       } else {
-        speak("I couldn't find any expenses to delete for today.");
+        speak(`No expenses found to delete for ${dateReadable}.`);
+      }
+      return;
+    }
+
+    if (isLess) {
+      // Adjustment Logic
+      const category = CATEGORIES.find(c => 
+        description.includes(c.toLowerCase()) || c.toLowerCase().includes(description)
+      ) || "Other";
+
+      const targetExpense = expenses?.filter(e => e.date === dateStr && e.category === category)
+        .sort((a, b) => b.id - a.id)[0];
+
+      if (targetExpense) {
+        try {
+          const newAmount = Math.max(0, targetExpense.amount - amount);
+          await updateExpense.mutateAsync({
+            id: targetExpense.id,
+            data: { amount: newAmount }
+          });
+          const feedback = `Updated ${category} expense to ${newAmount} for ${dateReadable}`;
+          speak(feedback);
+          toast({ title: "Adjustment Successful", description: feedback });
+        } catch (error) {
+          speak("Failed to update adjustment.");
+        }
+      } else {
+        speak(`Item ${category} not found in ${dateReadable}'s list.`);
       }
       return;
     }
@@ -82,11 +157,11 @@ export function VoiceCommand() {
     if (isSale) {
       try {
         await createSale.mutateAsync({
-          date: todayStr,
+          date: dateStr,
           cashSale: amount,
           onlineSale: 0
         });
-        const feedback = `Sale of ${amount} added successfully`;
+        const feedback = `Sale of ${amount} added for ${dateReadable}`;
         speak(feedback);
         toast({ title: "Sale Added", description: feedback });
       } catch (error) {
@@ -100,20 +175,20 @@ export function VoiceCommand() {
 
       try {
         await createExpense.mutateAsync({
-          date: todayStr,
+          date: dateStr,
           category,
           item: description || "Voice Entry",
           amount
         });
         
-        const feedback = `Expense of ${amount} for ${category} added successfully`;
+        const feedback = `Expense of ${amount} for ${category} added for ${dateReadable}`;
         speak(feedback);
         toast({ title: "Expense Added", description: feedback });
       } catch (error) {
         speak("Failed to add expense.");
       }
     }
-  }, [createExpense, createSale, deleteExpense, expenses, todayStr, toast]);
+  }, [createExpense, createSale, deleteExpense, updateExpense, expenses, toast]);
 
   const toggleListening = () => {
     if (isListening) {
